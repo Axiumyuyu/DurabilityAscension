@@ -1,78 +1,23 @@
 package me.axiumyu.durabilityAscension
 
-import io.papermc.paper.datacomponent.DataComponentTypes
-import io.papermc.paper.registry.RegistryAccess
+import io.papermc.paper.registry.RegistryAccess.registryAccess
 import io.papermc.paper.registry.RegistryKey
 import io.papermc.paper.registry.keys.tags.EnchantmentTagKeys.TREASURE
-import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.defaultConfig
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.mm
-import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.specificConfig
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import org.bukkit.NamespacedKey
 import org.bukkit.enchantments.Enchantment
-import org.bukkit.inventory.ItemStack
 import kotlin.math.floor
-import kotlin.math.max
 
 object Util {
     @JvmStatic
-    fun Component.toPlainText() : String{
-        return PlainTextComponentSerializer.plainText().serialize(this)
-    }
+    fun Component.toPlainText() = PlainTextComponentSerializer.plainText().serialize(this)
+
 
     @JvmStatic
-    fun calculateQuality(item: ItemStack): Double {
-        var finalScore = 0.0
-        val meta = item.itemMeta ?: return 0.0
-        val thisConfig = specificConfig[item.type] ?: defaultConfig
+    fun isTreasure(enchant: Enchantment) = registryAccess().getRegistry(RegistryKey.ENCHANTMENT).getTagValues(TREASURE).contains(enchant)
 
-        // 1. 附魔计算
-        var enchantScore = 0.0
-        meta.enchants.forEach { (enchant, level) ->
-            val anvilCost = enchant.anvilCost
-            val weight = enchant.weight
-            val curseScore = if (enchant.isCursed) thisConfig.enchantCurseScore else 1.0
-            val treasureScore = if (isTreasure(enchant)) thisConfig.enchantTreasureScore else 1.0
-            val levelScore = level / enchant.maxLevel.toDouble()
-
-            // 单级附魔分数
-            enchantScore += max(thisConfig.lowBorder, levelScore * (anvilCost + 3) * 3 - weight)
-
-            // 如果是诅咒/宝藏附魔，则附魔分数乘以诅咒/宝藏系数,最后乘以附魔等级（前面的都是百分比计算）
-            enchantScore *= curseScore * treasureScore * level
-        }
-        finalScore += enchantScore * thisConfig.enchantBaseScore
-
-        // 2. 耐久度计算
-        val (durabilityRate, maxDur) = if (item.hasData(DataComponentTypes.DAMAGE)) {
-            item.getData(DataComponentTypes.DAMAGE)!! / item.getData(DataComponentTypes.MAX_DAMAGE)!! to
-                    item.getData(DataComponentTypes.MAX_DAMAGE)!!
-        } else {
-            (0 to 0)
-        }
-
-        val defaultMaxDur = item.type.maxDurability.toDouble()
-
-        finalScore += maxDur / defaultMaxDur * thisConfig.maxDurabilityScore
-
-        finalScore += durabilityRate * thisConfig.durabilityPercentScore
-
-        // 3. 其他属性计算
-        val loreCount = meta.lore()?.size ?: 0
-        val attrCount = meta.attributeModifiers?.size() ?: 0
-        val flagCount = meta.itemFlags.size
-
-        finalScore += (loreCount + attrCount + flagCount) * thisConfig.rarityScore
-
-        return finalScore.coerceAtLeast(1.0)
-    }
-
-    @JvmStatic
-    fun isTreasure(enchant: Enchantment) : Boolean {
-        val registry = RegistryAccess.registryAccess()
-        val treasures = registry.getRegistry(RegistryKey.ENCHANTMENT).getTagValues(TREASURE)
-        return treasures.contains(enchant)
-    }
 
     @JvmStatic
     fun formatWithGradient(input: String): Component {
@@ -106,9 +51,8 @@ object Util {
 
     /**
      * HSV转RGB (H:0-360, S:0-1, V:0-1)
-     * 返回RGB16进制字符串 (RRGGBB格式)
+     * @return RGB16进制字符串 (RRGGBB格式)
      */
-
     @JvmStatic
     fun hsvToRgb(h: Double, s: Double, v: Double): String {
         var hh = h
@@ -135,5 +79,15 @@ object Util {
         val blue = (b * 255).toInt().coerceIn(0, 255)
 
         return "%02x%02x%02x".format(red, green, blue)
+    }
+
+    @JvmStatic
+    fun fullNameSpace(fullName: String): NamespacedKey {
+        val split = fullName.split(":").map { it.lowercase() }
+        return if (split.size >= 2) {
+            NamespacedKey(split[0], split[1])
+        } else {
+            NamespacedKey.minecraft(split[0])
+        }
     }
 }

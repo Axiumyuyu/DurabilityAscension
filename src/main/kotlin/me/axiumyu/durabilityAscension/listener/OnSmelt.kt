@@ -1,8 +1,8 @@
 package me.axiumyu.durabilityAscension.listener
 
+import me.axiumyu.durabilityAscension.calc.TotalQualityScore.calculateQuality
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.IS_SMELTERY
-import me.axiumyu.durabilityAscension.Util.calculateQuality
-import me.axiumyu.durabilityAscension.items.ItemFactory.getEssenceItem
+import me.axiumyu.durabilityAscension.item.ItemFactory.getEssenceItem
 import org.bukkit.Sound
 import org.bukkit.block.TileState
 import org.bukkit.event.EventHandler

@@ -2,8 +2,8 @@ package me.axiumyu.durabilityAscension.listener
 
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.IS_SMELTERY
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.mm
-import me.axiumyu.durabilityAscension.items.ItemFactory.getSmelteryItem
-import me.axiumyu.durabilityAscension.items.ItemFactory.isSmelteryItem
+import me.axiumyu.durabilityAscension.item.ItemFactory.getSmelteryItem
+import me.axiumyu.durabilityAscension.item.ItemFactory.isSmelteryItem
 import me.axiumyu.durabilityAscension.particle.MagicStarDS
 import org.bukkit.block.TileState
 import org.bukkit.event.EventHandler
@@ -20,8 +20,8 @@ object SmelteryChange : Listener {
             if (state is TileState) {
                 state.persistentDataContainer.set(IS_SMELTERY, PersistentDataType.BYTE, 1)
                 state.update()
+                MagicStarDS.spawnMagicParticle(event.block.location.add(0.5, 0.0, 0.5))
                 event.player.sendMessage(mm.deserialize("<green>熔炼池已就绪。请像使用高炉一样使用它。"))
-                MagicStarDS.spawnMagicParticle(event.block.location)
             }
         }
     }

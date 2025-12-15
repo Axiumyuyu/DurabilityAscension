@@ -1,4 +1,4 @@
-package me.axiumyu.durabilityAscension.items
+package me.axiumyu.durabilityAscension.item
 
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.ESSENCE_QUALITY
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.ESSENCE_TYPE

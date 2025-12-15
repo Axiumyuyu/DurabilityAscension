@@ -3,9 +3,8 @@ package me.axiumyu.durabilityAscension.listener
 import io.papermc.paper.datacomponent.DataComponentTypes
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.ESSENCE_QUALITY
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.ESSENCE_TYPE
-import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.defaultConfig
+import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.defaultItemConfig
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.mm
-import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.plugin
 import me.axiumyu.durabilityAscension.Util.toPlainText
 import net.kyori.adventure.text.Component
 import org.bukkit.Material
@@ -13,7 +12,6 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.PrepareAnvilEvent
 import org.bukkit.inventory.ItemStack
-import org.bukkit.inventory.meta.Damageable
 import org.bukkit.persistence.PersistentDataType
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -43,7 +41,7 @@ object AnvilUpgrade : Listener {
             first.type.maxDurability.toInt()
         }
 
-        val boost = (quality * defaultConfig.boostRate).roundToInt()
+        val boost = (quality * defaultItemConfig.boostRate).roundToInt()
         val newMaxDurability = currentMaxDurability + boost
 
         val damage = first.getData(DataComponentTypes.DAMAGE) ?: 0

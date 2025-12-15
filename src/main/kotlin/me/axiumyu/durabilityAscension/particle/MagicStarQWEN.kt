@@ -1,10 +1,9 @@
 package me.axiumyu.durabilityAscension.particle
 
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.plugin
+import org.bukkit.Color
 import org.bukkit.Location
 import org.bukkit.Particle
-import org.bukkit.Sound
-import org.bukkit.Color
 import org.bukkit.Particle.DustOptions
 import org.bukkit.scheduler.BukkitRunnable
 import kotlin.math.cos
@@ -59,7 +58,7 @@ object MagicStarQWEN {
                     val particleLoc = location.clone().add(x, 0.1, z)
 
                     // 使用DUST粒子创建红色火焰效果
-                    val dustOptions = Particle.DustOptions(Color.fromRGB(255, 60, 0), (alpha * 1.5).toFloat())
+                    val dustOptions = DustOptions(Color.fromRGB(255, 60, 0), (alpha * 1.5).toFloat())
                     location.world?.spawnParticle(Particle.DUST, particleLoc, 1, 0.0, 0.0, 0.0, 0.0, dustOptions)
 
                     // 内圈小火焰

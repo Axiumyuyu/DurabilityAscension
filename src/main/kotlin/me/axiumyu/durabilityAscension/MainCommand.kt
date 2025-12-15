@@ -16,7 +16,6 @@ object MainCommand : CommandExecutor {
             "reload" -> {
                 if (sender.hasPermission("durabilityascension.reload")){
                     sender.sendMessage("Reloading config...")
-                    plugin.reloadConfig()
                     plugin.loadConfigValues()
                     sender.sendMessage("Config reloaded.")
                     true

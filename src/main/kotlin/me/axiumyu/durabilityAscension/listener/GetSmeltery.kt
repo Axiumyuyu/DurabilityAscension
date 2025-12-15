@@ -1,8 +1,8 @@
 package me.axiumyu.durabilityAscension.listener
 
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.mm
-import me.axiumyu.durabilityAscension.items.ItemFactory.getSmelteryItem
-import me.axiumyu.durabilityAscension.items.ItemFactory.isSmelteryItem
+import me.axiumyu.durabilityAscension.item.ItemFactory.getSmelteryItem
+import me.axiumyu.durabilityAscension.item.ItemFactory.isSmelteryItem
 import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.block.Beacon

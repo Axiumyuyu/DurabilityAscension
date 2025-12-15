@@ -1,8 +1,12 @@
 package me.axiumyu.durabilityAscension
 
 import io.papermc.paper.datacomponent.DataComponentTypes
-import me.axiumyu.durabilityAscension.config.Config
-import me.axiumyu.durabilityAscension.items.ItemFactory.getResidueItem
+import io.papermc.paper.registry.RegistryAccess
+import io.papermc.paper.registry.RegistryKey
+import me.axiumyu.durabilityAscension.Util.fullNameSpace
+import me.axiumyu.durabilityAscension.config.ItemConfig
+import me.axiumyu.durabilityAscension.config.EnchantmentAnalyzer.analyzeAndDump
+import me.axiumyu.durabilityAscension.item.ItemFactory.getResidueItem
 import me.axiumyu.durabilityAscension.listener.AnvilUpgrade
 import me.axiumyu.durabilityAscension.listener.GetSmeltery
 import me.axiumyu.durabilityAscension.listener.OnSmelt
@@ -12,10 +16,14 @@ import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.configuration.ConfigurationSection
 import org.bukkit.configuration.file.YamlConfiguration
+import org.bukkit.enchantments.Enchantment
+import org.bukkit.entity.Item
 import org.bukkit.inventory.BlastingRecipe
 import org.bukkit.inventory.RecipeChoice
 import org.bukkit.plugin.java.JavaPlugin
+import java.io.File
 import java.util.*
+import kotlin.collections.forEach
 
 /**
  * DurabilityAscension - 突破装备耐久上限
@@ -46,10 +54,26 @@ class DurabilityAscension : JavaPlugin() {
 
         val plugin by lazy { getPlugin(DurabilityAscension::class.java) }
 
-        lateinit var defaultConfig: Config
+        var defaultItemConfig: ItemConfig = ItemConfig(
+            enchantBaseScore = 1.0,
+            enchantTreasureScore = 1.2,
+            enchantCurseScore = 1.2,
+            lowBorder = 0.5,
+            maxBonus = 1.5,
+            durabilityBaseScore = 1.0,
+            durabilityPercentScore = 1.5,
+            maxDurabilityScore = 2.5,
+            rarityBaseScore = 4.0,
+            trimScore = 1.1,
+            boostRate = 0.5,
+            smeltTime = 300
+        )
 
         @JvmField
-        val specificConfig : HashMap<Material, Config> = HashMap()
+        val specificConfig : HashMap<Material, ItemConfig> = HashMap()
+
+        @JvmField
+        val enchantConfig : HashMap<Enchantment, Double> = HashMap()
     }
 
     override fun onEnable() {
@@ -64,34 +88,77 @@ class DurabilityAscension : JavaPlugin() {
         }
         getCommand("durabilityascension")?.setExecutor(MainCommand)
 
-        logger.info("DurabilityAscension 已加载 - 原版高炉适配模式")
+        server.scheduler.runTaskAsynchronously(plugin, Runnable {
+            try {
+                analyzeAndDump()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                server.sendMessage(mm.deserialize("<red>分析过程中发生错误，请查看后台报错。"))
+            }
+        })
+
+        logger.info("DurabilityAscension 已加载")
     }
 
     fun loadConfigValues() {
-        // 默认配置
-        defaultConfig = createConfig(config)
+        reloadConfig()
+        enchantConfig.clear()
+        specificConfig.clear()
 
-        // 特定配置
+        // 默认配置
+        defaultItemConfig = createConfig(config)
+
+        // 特定附魔配置
+        val enchantFile = YamlConfiguration.loadConfiguration(File("enchants.yml"))
+        enchantFile.getKeys(false).forEach {
+            val enchant = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).get(fullNameSpace(it))
+            if (enchant == null) {
+                logger.warning("未知的附魔: $it")
+                return@forEach
+            }
+            enchantConfig[enchant] = enchantFile.getDouble(it)
+        }
+
+        // 特定物品配置
         val itemsDir = plugin.dataFolder.resolve("items")
         if (!itemsDir.exists()) return
         itemsDir.walk().filter { it.isFile && it.extension == "yml" }.forEach {
-            val mat = Material.matchMaterial(it.nameWithoutExtension.uppercase(Locale.ROOT)) ?: return@forEach
+            val mat = Material.matchMaterial(it.nameWithoutExtension)
+            if (mat == null) {
+                logger.warning("未知的物品类型: ${it.nameWithoutExtension}")
+                return@forEach
+            }
             val specConfig = YamlConfiguration.loadConfiguration(it)
             specificConfig[mat] = createConfig(specConfig)
         }
+
     }
 
-    private fun createConfig(config : ConfigurationSection): Config = Config(
-        config.getDouble("calculation.weight.enchantment.base", 1.0),
-        config.getDouble("calculation.weight.enchantment.curse-add", 1.2),
-        config.getDouble("calculation.weight.enchantment.treasure-add", 1.2),
-        config.getDouble("calculation.weight.durability-percent", 2.5),
-        config.getDouble("calculation.weight.max-durability", 0.5),
-        config.getDouble("calculation.weight.rarity", 4.0),
-        config.getDouble("calculation.weight.enchantment.low-border", 0.5),
-        config.getDouble("boost.durability-per-quality", 0.5),
-        config.getInt("smelt.time", 300)
-    )
+    private fun createConfig(config : ConfigurationSection): ItemConfig {
+        val weightConfig = config.getConfigurationSection("calculation.weight")
+        if(weightConfig == null){
+            logger.warning("未找到权重配置，使用默认值")
+            return defaultItemConfig
+        }
+        return ItemConfig(
+
+            enchantBaseScore = weightConfig.getDouble("enchantment.base", 1.0),
+            enchantTreasureScore = weightConfig.getDouble("enchantment.curse-add", 1.2),
+            enchantCurseScore = weightConfig.getDouble("enchantment.treasure-add", 1.2),
+            lowBorder = weightConfig.getDouble("enchantment.low-border", 0.5),
+            maxBonus = weightConfig.getDouble("enchantment.max-level-bonus", 1.5),
+
+            durabilityBaseScore = weightConfig.getDouble("durability.base", 5.0),
+            durabilityPercentScore = weightConfig.getDouble("durability.durability-percent", 2.5),
+            maxDurabilityScore = weightConfig.getDouble("durability.max-durability", 0.5),
+
+            rarityBaseScore = weightConfig.getDouble("rarity.base", 4.0),
+            trimScore = weightConfig.getDouble("rarity.trim", 1.1),
+
+            boostRate = config.getDouble("boost.durability-per-quality", 0.5),
+            smeltTime = config.getInt("smelt.time", 300)
+        )
+    }
 
     // ==========================================
     // 配方注册逻辑 (Recipe Logic)
@@ -132,7 +199,7 @@ class DurabilityAscension : JavaPlugin() {
                 residue,
                 RecipeChoice.MaterialChoice(mat),
                 0f, // 经验值，我们设为0，或者可以在事件中给玩家
-                defaultConfig.smeltTime
+                defaultItemConfig.smeltTime
             )
 
             server.addRecipe(recipe)
