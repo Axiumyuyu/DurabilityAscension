@@ -1,21 +1,21 @@
 package me.axiumyu.durabilityAscension.config
 
 data class ItemConfig(
-    var enchantBaseScore : Double,
-    var enchantTreasureScore : Double,
-    var enchantCurseScore : Double,
-    var lowBorder : Double,
-    var maxBonus : Double,
+    val enchantAmplifier : Double,
+    val enchantTreasureScore : Double,
+    val enchantCurseScore : Double,
+    val lowBorder : Double,
+    val maxBonus : Double,
 
-    var durabilityBaseScore: Double,
-    var durabilityPercentScore: Double,
-    var maxDurabilityScore : Double,
+    val durabilityAmplifier: Double,
+    val durabilityBaseScore : Double,
+    val durabilityPercentScore: Double,
+    val maxDurabilityScore : Double,
 
+    val rarityAmplifier : Double,
+    val trimScore : Double,
 
-    var rarityBaseScore : Double,
-    var trimScore : Double,
+    val boostRate : Double,
 
-    var boostRate : Double,
-
-    var smeltTime : Int
+    val smeltTime : Int
 )

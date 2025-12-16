@@ -11,7 +11,7 @@ calculation:
     enchantment:
 
       # 附魔权重
-      base: 1.0
+      amplifier: 1.0
 
       # 如果是诅咒型附魔，则额外乘以以下的权重
       curse-add: 1.2
@@ -28,27 +28,34 @@ calculation:
     durability:
 
       # 基础耐久权重
-      base: 1.0
+      amplifier: 1.0
+
+      # 耐久基础分数
+      base: 30.0
 
       # 剩余耐久百分比权重
       durability-percent: 1.5
 
       # 最大耐久权重（用于那些已经增加过最大耐久的物品）
-      max-durability: 2.5
+      max-durability: 0.5
 
     # 稀有度权重（暂时是Lore, Item Flag, Attribute Modifier的总数，并非原版的Item Rarity）
     rarity:
 
       # 基础稀有度权重
-      base: 4.0
+      amplifier: 4.0
 
-      # 纹饰权重
-      trim: 1.1
+      # 纹饰分数
+      trim: 10
 
 # 精髓强化配置
 boost:
+
+  # 强化倍率
   durability-per-quality: 0.5
 
 # 熔炼配置
 smelt:
+
+  # 熔炼时间(tick)
   time: 300

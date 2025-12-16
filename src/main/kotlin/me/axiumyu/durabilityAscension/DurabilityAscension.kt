@@ -11,13 +11,13 @@ import me.axiumyu.durabilityAscension.listener.AnvilUpgrade
 import me.axiumyu.durabilityAscension.listener.GetSmeltery
 import me.axiumyu.durabilityAscension.listener.OnSmelt
 import me.axiumyu.durabilityAscension.listener.SmelteryChange
+import me.axiumyu.durabilityAscension.scoretest.TestCommand
 import net.kyori.adventure.text.minimessage.MiniMessage
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.configuration.ConfigurationSection
 import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.enchantments.Enchantment
-import org.bukkit.entity.Item
 import org.bukkit.inventory.BlastingRecipe
 import org.bukkit.inventory.RecipeChoice
 import org.bukkit.plugin.java.JavaPlugin
@@ -27,11 +27,11 @@ import kotlin.collections.forEach
 
 /**
  * DurabilityAscension - 突破装备耐久上限
- * * 核心逻辑 (v2 - 原版高炉版)：
+ * * 核心逻辑：
  * 1. 蹲下右键满级信标 + 手持高炉 -> 获得特殊熔炼池(高炉方块)
  * 2. 放置熔炼池 -> 打开原版高炉界面 -> 放入燃料和装备
  * 3. 熔炼完成 -> 触发事件 -> 替换产物为精髓
- * 4. 铁砧 + 装备 + 精髓 -> 提升最大耐久
+ * 4. 铁砧 : 装备 + 精髓 -> 提升最大耐久
  */
 class DurabilityAscension : JavaPlugin() {
 
@@ -55,16 +55,17 @@ class DurabilityAscension : JavaPlugin() {
         val plugin by lazy { getPlugin(DurabilityAscension::class.java) }
 
         var defaultItemConfig: ItemConfig = ItemConfig(
-            enchantBaseScore = 1.0,
+            enchantAmplifier = 1.0,
             enchantTreasureScore = 1.2,
             enchantCurseScore = 1.2,
             lowBorder = 0.5,
             maxBonus = 1.5,
-            durabilityBaseScore = 1.0,
+            durabilityAmplifier = 1.0,
+            durabilityBaseScore = 30.0,
             durabilityPercentScore = 1.5,
-            maxDurabilityScore = 2.5,
-            rarityBaseScore = 4.0,
-            trimScore = 1.1,
+            maxDurabilityScore = 0.5,
+            rarityAmplifier = 4.0,
+            trimScore = 10.0,
             boostRate = 0.5,
             smeltTime = 300
         )
@@ -78,6 +79,8 @@ class DurabilityAscension : JavaPlugin() {
 
     override fun onEnable() {
         saveDefaultConfig()
+        saveResource("items/DIAMOND_SWORD.yml",false)
+        saveResource("enchants.yml",false)
         loadConfigValues()
 
         // 注册配方
@@ -87,6 +90,7 @@ class DurabilityAscension : JavaPlugin() {
             server.pluginManager.registerEvents(it, this)
         }
         getCommand("durabilityascension")?.setExecutor(MainCommand)
+        getCommand("test")?.setExecutor(TestCommand)
 
         server.scheduler.runTaskAsynchronously(plugin, Runnable {
             try {
@@ -136,50 +140,30 @@ class DurabilityAscension : JavaPlugin() {
 
     private fun createConfig(config : ConfigurationSection): ItemConfig {
         val weightConfig = config.getConfigurationSection("calculation.weight")
-        if(weightConfig == null){
-            logger.warning("未找到权重配置，使用默认值")
-            return defaultItemConfig
-        }
+
         return ItemConfig(
 
-            enchantBaseScore = weightConfig.getDouble("enchantment.base", 1.0),
-            enchantTreasureScore = weightConfig.getDouble("enchantment.curse-add", 1.2),
-            enchantCurseScore = weightConfig.getDouble("enchantment.treasure-add", 1.2),
-            lowBorder = weightConfig.getDouble("enchantment.low-border", 0.5),
-            maxBonus = weightConfig.getDouble("enchantment.max-level-bonus", 1.5),
+            enchantAmplifier = weightConfig?.getDouble("enchantment.amplifier") ?: 1.0,
+            enchantTreasureScore = weightConfig?.getDouble("enchantment.curse-add") ?: 1.2,
+            enchantCurseScore = weightConfig?.getDouble("enchantment.treasure-add") ?: 1.2,
+            lowBorder = weightConfig?.getDouble("enchantment.low-border") ?: 0.5,
+            maxBonus = weightConfig?.getDouble("enchantment.max-level-bonus") ?: 1.5,
 
-            durabilityBaseScore = weightConfig.getDouble("durability.base", 5.0),
-            durabilityPercentScore = weightConfig.getDouble("durability.durability-percent", 2.5),
-            maxDurabilityScore = weightConfig.getDouble("durability.max-durability", 0.5),
+            durabilityAmplifier = weightConfig?.getDouble("durability.amplifier") ?: 5.0,
+            durabilityBaseScore = weightConfig?.getDouble("durability.base") ?: 30.0,
+            durabilityPercentScore = weightConfig?.getDouble("durability.durability-percent") ?: 2.5,
+            maxDurabilityScore = weightConfig?.getDouble("durability.max-durability") ?: 0.5,
 
-            rarityBaseScore = weightConfig.getDouble("rarity.base", 4.0),
-            trimScore = weightConfig.getDouble("rarity.trim", 1.1),
+            rarityAmplifier = weightConfig?.getDouble("rarity.amplifier") ?: 4.0,
+            trimScore = weightConfig?.getDouble("rarity.trim") ?: 1.1,
 
             boostRate = config.getDouble("boost.durability-per-quality", 0.5),
             smeltTime = config.getInt("smelt.time", 300)
-        )
-    }
+        )    }
 
-    // ==========================================
     // 配方注册逻辑 (Recipe Logic)
-    // ==========================================
-
     private fun registerRecipes() {
         val residue = getResidueItem()
-//        val recipeIterator = server.recipeIterator()
-
-        // 1. 清理原版冲突配方 (比如 铁胸甲->铁粒)
-        // 为了避免 ConcurrentModificationException，先收集要删除的 Key
-//        val recipesToRemove = mutableListOf<NamespacedKey>()
-//        while (recipeIterator.hasNext()) {
-//            val recipe = recipeIterator.next() ?: continue
-//        }
-
-        // 注意：遍历所有配方开销较大，且直接移除原版配方可能会影响其他数据包
-        // 这里采用更安全的策略：我们只添加新配方。
-        // 由于我们的配方是 ExactChoice (针对具体物品)，且在 SmeltEvent 中会拦截，
-        // 只要能让高炉跑起来就行。
-        // 但为了统一时间，最好还是覆盖。
 
         // 简易方案：遍历所有有耐久的物品，注册 BlastingRecipe
         Material.entries.filter {

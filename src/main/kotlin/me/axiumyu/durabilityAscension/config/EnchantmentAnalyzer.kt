@@ -19,8 +19,8 @@ object EnchantmentAnalyzer {
         val folder = plugin.dataFolder
         if (!folder.exists()) folder.mkdirs()
 
-        val infoFile = File(folder, "analysis_enchant_info_GM.csv")
-        val scoresFile = File(folder, "analysis_enchant_scores_GM.csv")
+        val infoFile = File(folder, "analysis_enchant_info_QWEN.csv")
+        val scoresFile = File(folder, "analysis_enchant_scores_QWEN.csv")
 
         val registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT)
 
@@ -50,7 +50,7 @@ object EnchantmentAnalyzer {
                     for (level in startLevel..maxLevel) {
                         val score = calculateSingleEnchantScoreQWEN(enchant, level, defaultItemConfig)
                         // 保留两位小数
-                        scoreWriter.println("$key,$name,$anvilCost,$weight,$isCurse,$level,$isTreasure,${String.format("%.2f", score)}")
+                        scoreWriter.println("$key,$name,$anvilCost,$weight,$isCurse,$isTreasure,$level,${String.format("%.2f", score)}")
                     }
                 }
             }

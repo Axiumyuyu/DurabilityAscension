@@ -9,6 +9,10 @@ commands:
     description: DurabilityAscension plugin
     usage: /<command>
     permission: durabilityascension.reload
+  test:
+    description: DurabilityAscension plugin
+    usage: /<command>
+    permission: durabilityascension.reload
 permissions:
   durabilityascension.reload:
     default: op

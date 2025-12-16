@@ -4,10 +4,9 @@ import io.papermc.paper.datacomponent.DataComponentTypes
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.defaultItemConfig
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.specificConfig
 import me.axiumyu.durabilityAscension.calc.EnchantScore.calculateEnchantScore
-import me.axiumyu.durabilityAscension.calc.EnchantScoreGM.calculateEnchantScoreGM
-import me.axiumyu.durabilityAscension.calc.EnchantScoreQWEN.calculateEnchantScoreQWEN
 import me.axiumyu.durabilityAscension.config.ItemConfig
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.meta.Damageable
 
 object TotalQualityScore {
 
@@ -19,15 +18,15 @@ object TotalQualityScore {
         val thisConfig = specificConfig[item.type] ?: defaultItemConfig
 
         // 1. 附魔计算
-        finalScore += calculateEnchantScore(meta.enchants, thisConfig) * thisConfig.enchantBaseScore
+        finalScore += calculateEnchantScore(meta.enchants, thisConfig) * thisConfig.enchantAmplifier
 
         // 2. 耐久度计算
-        finalScore += calculateDurabilityScore(item, thisConfig) * thisConfig.durabilityBaseScore
+        finalScore += calculateDurabilityScore(item, thisConfig) * thisConfig.durabilityAmplifier
 
         // 3. 其他属性计算
-        finalScore += calculateRarityScore(item, thisConfig) * thisConfig.rarityBaseScore
+        finalScore += calculateRarityScore(item, thisConfig) * thisConfig.rarityAmplifier
 
-        return finalScore.coerceAtLeast(1.0)
+        return finalScore.coerceAtLeast(10.0)
     }
 
     private fun calculateRarityScore(
@@ -42,10 +41,10 @@ object TotalQualityScore {
         val trim = if (item.hasData(DataComponentTypes.TRIM)) {
             thisConfig.trimScore
         } else {
-            1.0
+            0.0
         }
 
-        score += (loreCount + attrCount + flagCount) * trim
+        score += loreCount + attrCount + flagCount + trim
         return score
     }
 
@@ -54,18 +53,16 @@ object TotalQualityScore {
         thisConfig: ItemConfig
     ): Double {
         var score = 0.0
-        val (durabilityRate, maxDur) = if (item.hasData(DataComponentTypes.DAMAGE)) {
-            item.getData(DataComponentTypes.DAMAGE)!! / item.getData(DataComponentTypes.MAX_DAMAGE)!! to
-                    item.getData(DataComponentTypes.MAX_DAMAGE)!!
-        } else {
-            0 to 0
-        }
+        val meta = item.itemMeta as? Damageable ?: return score
+        if (!meta.hasMaxDamage()) return score
 
+        val maxDur = meta.maxDamage
+        val durabilityRate = (maxDur - meta.damage) / maxDur.toDouble()
         val defaultMaxDur = item.type.maxDurability.toDouble()
 
         score += maxDur / defaultMaxDur * thisConfig.maxDurabilityScore
         score += durabilityRate * thisConfig.durabilityPercentScore
-        return score
+        return score + 10.0
     }
 
 

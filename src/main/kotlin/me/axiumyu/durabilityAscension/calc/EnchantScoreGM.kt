@@ -14,7 +14,7 @@ object EnchantScoreGM {
         // 消耗越高，代表该魔法在世界法则中越"重"，蕴含能量越高。
         val baseCost = enchant.anvilCost.toDouble()
         // 基础公式：(Cost + 3) * Weight，防止 1 费附魔数值过低
-        val densityScore = (baseCost + 3.0) * effectiveConfig.enchantBaseScore
+        val densityScore = (baseCost + 3.0) * effectiveConfig.enchantAmplifier
 
         // B. 等级深度 (Level Power)
         // 魔法强度随等级指数上升
