@@ -62,7 +62,7 @@ object TotalQualityScore {
 
         score += maxDur / defaultMaxDur * thisConfig.maxDurabilityScore
         score += durabilityRate * thisConfig.durabilityPercentScore
-        return score + 10.0
+        return score + thisConfig.durabilityBaseScore
     }
 
 
