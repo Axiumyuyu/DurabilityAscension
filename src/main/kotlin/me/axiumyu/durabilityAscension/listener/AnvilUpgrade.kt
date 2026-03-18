@@ -1,11 +1,14 @@
 package me.axiumyu.durabilityAscension.listener
 
 import io.papermc.paper.datacomponent.DataComponentTypes
+import me.axiumyu.durabilityAscension.DurabilityAscension
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.ESSENCE_QUALITY
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.ESSENCE_TYPE
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.defaultItemConfig
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.mm
+import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.specificConfig
 import me.axiumyu.durabilityAscension.Util.toPlainText
+import me.axiumyu.durabilityAscension.config.ItemConfig
 import net.kyori.adventure.text.Component
 import org.bukkit.Material
 import org.bukkit.event.EventHandler
@@ -27,10 +30,10 @@ object AnvilUpgrade : Listener {
         val second = inv.secondItem ?: return
 
         val meta2 = second.itemMeta ?: return
-        val pdc = meta2.persistentDataContainer
+        val pdc2 = meta2.persistentDataContainer
 
-        val quality = pdc[ESSENCE_QUALITY, PersistentDataType.DOUBLE] ?: return
-        val targetTypeName = pdc[ESSENCE_TYPE, PersistentDataType.STRING] ?: return
+        val quality = pdc2[ESSENCE_QUALITY, PersistentDataType.DOUBLE] ?: return
+        val targetTypeName = pdc2[ESSENCE_TYPE, PersistentDataType.STRING] ?: return
         val targetType = Material.getMaterial(targetTypeName) ?: return
 
         if (first.type != targetType) return
@@ -41,7 +44,8 @@ object AnvilUpgrade : Listener {
             first.type.maxDurability.toInt()
         }
 
-        val boost = (quality * defaultItemConfig.boostRate).roundToInt()
+        val config = specificConfig[first.type] ?: defaultItemConfig
+        val boost = (quality * config.boostRate).roundToInt()
         val newMaxDurability = currentMaxDurability + boost
 
         val damage = first.getData(DataComponentTypes.DAMAGE) ?: 0

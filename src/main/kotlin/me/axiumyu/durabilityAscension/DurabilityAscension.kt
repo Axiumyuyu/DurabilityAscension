@@ -5,13 +5,11 @@ import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
 import me.axiumyu.durabilityAscension.Util.fullNameSpace
 import me.axiumyu.durabilityAscension.config.ItemConfig
-import me.axiumyu.durabilityAscension.config.EnchantmentAnalyzer.analyzeAndDump
 import me.axiumyu.durabilityAscension.item.ItemFactory.getResidueItem
 import me.axiumyu.durabilityAscension.listener.AnvilUpgrade
 import me.axiumyu.durabilityAscension.listener.GetSmeltery
 import me.axiumyu.durabilityAscension.listener.OnSmelt
 import me.axiumyu.durabilityAscension.listener.SmelteryChange
-import me.axiumyu.durabilityAscension.scoretest.TestCommand
 import net.kyori.adventure.text.minimessage.MiniMessage
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
@@ -58,20 +56,25 @@ class DurabilityAscension : JavaPlugin() {
             enchantAmplifier = 1.0,
             enchantTreasureScore = 1.2,
             enchantCurseScore = 1.2,
-            lowBorder = 0.5,
+            lowBorder = 2.0,
             maxBonus = 1.5,
+
             durabilityAmplifier = 1.0,
             durabilityBaseScore = 30.0,
             durabilityPercentScore = 1.5,
             maxDurabilityScore = 0.5,
-            rarityAmplifier = 4.0,
+
+            specialAmplifier = 4.0,
+            baseScore = 4.0,
             trimScore = 10.0,
+            repairCostScore = 2.0,
+
             boostRate = 0.5,
             smeltTime = 300
         )
 
         @JvmField
-        val specificConfig : HashMap<Material, ItemConfig> = HashMap()
+        val specificConfig = EnumMap(hashMapOf<Material, ItemConfig>())
 
         @JvmField
         val enchantConfig : HashMap<Enchantment, Double> = HashMap()
@@ -90,16 +93,6 @@ class DurabilityAscension : JavaPlugin() {
             server.pluginManager.registerEvents(it, this)
         }
         getCommand("durabilityascension")?.setExecutor(MainCommand)
-        getCommand("test")?.setExecutor(TestCommand)
-
-        server.scheduler.runTaskAsynchronously(plugin, Runnable {
-            try {
-                analyzeAndDump()
-            } catch (e: Exception) {
-                e.printStackTrace()
-                server.sendMessage(mm.deserialize("<red>分析过程中发生错误，请查看后台报错。"))
-            }
-        })
 
         logger.info("DurabilityAscension 已加载")
     }
@@ -149,17 +142,23 @@ class DurabilityAscension : JavaPlugin() {
             lowBorder = weightConfig?.getDouble("enchantment.low-border") ?: 0.5,
             maxBonus = weightConfig?.getDouble("enchantment.max-level-bonus") ?: 1.5,
 
-            durabilityAmplifier = weightConfig?.getDouble("durability.amplifier") ?: 5.0,
+            durabilityAmplifier = weightConfig?.getDouble("durability.amplifier") ?: 1.0,
             durabilityBaseScore = weightConfig?.getDouble("durability.base") ?: 30.0,
-            durabilityPercentScore = weightConfig?.getDouble("durability.durability-percent") ?: 2.5,
+            durabilityPercentScore = weightConfig?.getDouble("durability.durability-percent") ?: 1.5,
             maxDurabilityScore = weightConfig?.getDouble("durability.max-durability") ?: 0.5,
 
-            rarityAmplifier = weightConfig?.getDouble("rarity.amplifier") ?: 4.0,
-            trimScore = weightConfig?.getDouble("rarity.trim") ?: 1.1,
+            specialAmplifier = weightConfig?.getDouble("special.amplifier") ?: 4.0,
+            baseScore = weightConfig?.getDouble("special.trim") ?: 1.1,
+            trimScore = weightConfig?.getDouble("special.trim") ?: 10.0,
+            repairCostScore = weightConfig?.getDouble("repair-cost") ?: 2.0,
+
+
 
             boostRate = config.getDouble("boost.durability-per-quality", 0.5),
             smeltTime = config.getInt("smelt.time", 300)
-        )    }
+
+        )
+    }
 
     // 配方注册逻辑 (Recipe Logic)
     private fun registerRecipes() {
@@ -183,7 +182,7 @@ class DurabilityAscension : JavaPlugin() {
                 residue,
                 RecipeChoice.MaterialChoice(mat),
                 0f, // 经验值，我们设为0，或者可以在事件中给玩家
-                defaultItemConfig.smeltTime
+                specificConfig[mat]?.smeltTime ?: defaultItemConfig.smeltTime
             )
 
             server.addRecipe(recipe)

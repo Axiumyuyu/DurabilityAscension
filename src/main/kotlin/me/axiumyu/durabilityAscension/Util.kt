@@ -2,6 +2,7 @@ package me.axiumyu.durabilityAscension
 
 import io.papermc.paper.registry.RegistryAccess.registryAccess
 import io.papermc.paper.registry.RegistryKey
+import io.papermc.paper.registry.keys.tags.EnchantmentTagKeys
 import io.papermc.paper.registry.keys.tags.EnchantmentTagKeys.TREASURE
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.mm
 import net.kyori.adventure.text.Component
@@ -16,7 +17,10 @@ object Util {
 
 
     @JvmStatic
-    fun isTreasure(enchant: Enchantment) = registryAccess().getRegistry(RegistryKey.ENCHANTMENT).getTagValues(TREASURE).contains(enchant)
+    val Enchantment.isTreasures get() = registryAccess().getRegistry(RegistryKey.ENCHANTMENT).getTagValues(TREASURE).contains(this)
+
+    @JvmStatic
+    val Enchantment.isCurse get() = registryAccess().getRegistry(RegistryKey.ENCHANTMENT).getTagValues(EnchantmentTagKeys.CURSE).contains(this)
 
 
     @JvmStatic

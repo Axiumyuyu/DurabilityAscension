@@ -6,10 +6,7 @@ libraries:
   - 'org.jetbrains.kotlin:kotlin-stdlib:2.2.21'
 commands:
   durabilityascension:
-    description: DurabilityAscension plugin
-    usage: /<command>
-    permission: durabilityascension.reload
-  test:
+    aliases: [da]
     description: DurabilityAscension plugin
     usage: /<command>
     permission: durabilityascension.reload

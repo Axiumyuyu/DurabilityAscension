@@ -4,13 +4,11 @@ calculation:
   # 权重
   weight:
 
-    # 单项附魔分数的计算公式为 max（最低权重，（等级分数 * （魔咒铁砧消耗 + 3） * 3 - 魔咒权重）） * 额外权重（诅咒/宝藏） * 等级 * 满级奖励(仅当满级时)
     # 除了 low-border外，其他权重以1为基数
     # 一个物品能获得的附魔分数为所有单项附魔分数相加，最后乘以附魔权重
-    # 其中，等级分数 = 附魔等级 / 附魔最大等级
     enchantment:
 
-      # 附魔权重
+      # 附魔板块权重
       amplifier: 1.0
 
       # 如果是诅咒型附魔，则额外乘以以下的权重
@@ -19,15 +17,15 @@ calculation:
       # 如果是宝藏型附魔，则额外乘以以下的权重
       treasure-add: 1.2
 
-      # 无论如何一个附魔应该拥有的最低权重
-      low-border: 0.5
+      # 无论如何一个附魔应该拥有的最低分数
+      low-border: 2.0
 
       # 满级奖励，当某项附魔达到最大等级后额外的奖励分数
       max-level-bonus: 1.5
 
     durability:
 
-      # 基础耐久权重
+      # 耐久板块权重
       amplifier: 1.0
 
       # 耐久基础分数
@@ -36,23 +34,29 @@ calculation:
       # 剩余耐久百分比权重
       durability-percent: 1.5
 
-      # 最大耐久权重（用于那些已经增加过最大耐久的物品）
+      # 最大耐久权重（用于那些改变过最大耐久的物品）
       max-durability: 0.5
 
-    # 稀有度权重（暂时是Lore, Item Flag, Attribute Modifier的总数，并非原版的Item Rarity）
-    rarity:
+    # 特殊板块权重（Lore, Item Flag, Attribute Modifier, ItemRarity等）
+    special:
 
       # 基础稀有度权重
       amplifier: 4.0
 
+      # 每增加一个特殊属性/每上升一个稀有度增加的分数
+      base: 4.0
+
       # 纹饰分数
       trim: 10
+
+    # 修补消耗, 越低则得分越高
+    repair-cost: 2
 
 # 精髓强化配置
 boost:
 
   # 强化倍率
-  durability-per-quality: 0.5
+  durability-per-score: 0.5
 
 # 熔炼配置
 smelt:

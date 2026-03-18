@@ -15,7 +15,7 @@ object ItemFactory {
     fun getSmelteryItem(): ItemStack {
         val item = ItemStack(Material.BLAST_FURNACE)
         item.editMeta {
-            it.displayName(mm.deserialize("<!i><gradient:#FF5555:#FFAA00>装备熔炼池</gradient>"))
+            it.customName(mm.deserialize("<!i><gradient:#FF5555:#FFAA00>装备熔炼池</gradient>"))
             it.lore(
                 listOf(
                     mm.deserialize("<gray>放置后可熔炼装备提取精髓"),
@@ -55,7 +55,7 @@ object ItemFactory {
 
             meta.displayName(mm.deserialize("<!i><gradient:#55FFFF:#5555FF>装备精髓</gradient>"))
             val lore = mutableListOf(
-                mm.deserialize("<gray>适用部位: <white><lang:$typeName>"),
+                mm.deserialize("<gray>适用物品: <white><lang:$typeName>"),
                 mm.deserialize("<gray>精髓品质: <gold>$qualityStr"),
                 mm.deserialize("<dark_gray>在铁砧中与对应装备合并以提升耐久")
             )

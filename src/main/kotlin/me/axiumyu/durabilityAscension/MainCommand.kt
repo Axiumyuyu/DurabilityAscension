@@ -12,19 +12,14 @@ object MainCommand : CommandExecutor {
         label: String,
         args: Array<out String>
     ): Boolean {
-       return when (args[0]) {
-            "reload" -> {
-                if (sender.hasPermission("durabilityascension.reload")){
-                    sender.sendMessage("Reloading config...")
-                    plugin.loadConfigValues()
-                    sender.sendMessage("Config reloaded.")
-                    true
-                }else {
-                    sender.sendMessage("You do not have permission to use this command.")
-                    false
-                }
-            }
-            else -> false
+        return if (sender.hasPermission("durabilityascension.reload")) {
+            sender.sendMessage("Reloading config...")
+            plugin.loadConfigValues()
+            sender.sendMessage("Config reloaded.")
+            true
+        } else {
+            sender.sendMessage("You do not have permission to use this command.")
+            false
         }
     }
 }
