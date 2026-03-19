@@ -1,41 +1,65 @@
-# items文件夹下的是个别物品的配置，覆盖默认配置
-calculation:
-  # 权重
-  weight:
+# items文件夹下的是个别物品的配置，覆盖默认配置,名字需要命名为物品的 <Material>.yml ,见 https://jd.papermc.io/paper/1.21.11/org/bukkit/Material.html
 
-    # 单项附魔分数的计算公式为 max（最低权重，（等级分数 * （魔咒铁砧消耗 + 3） * 3 - 魔咒权重）） * 额外权重（诅咒/宝藏） * 等级 * 满级奖励(仅当满级时)
-    # 一个物品能获得的附魔分数为所有单项附魔分数相加，最后乘以附魔权重
-    # 其中，等级分数 = 附魔等级 / 附魔最大等级
-    enchantment:
-
-      # 附魔权重
-      base: 1.0
-
-      # 如果是诅咒型附魔，则额外乘以以下的权重，否则为1
-      curse-add: 1.2
-
-      # 如果是宝藏型附魔，则额外乘以以下的权重，否则为1
-      treasure-add: 1.2
-
-      # 无论如何一个附魔应该拥有的最低权重
-      low-border: 0.5
-
-      # 满级奖励，当某项附魔达到最大等级后额外的奖励分数
-      max-level-bonus: 1.5
-
-    # 剩余耐久百分比权重
-    durability-percent: 1.5
-
-    # 最大耐久权重（用于那些已经增加过最大耐久的物品）
-    max-durability: 2.5
-
-    # 稀有度权重（暂时是Lore, Item Flag, Attribute Modifier的总数，并非原版的Item Rarity）
-    rarity: 4.0
-
-# 精髓强化配置
-boost:
-  durability_per_quality: 0.5
-
-# 熔炼配置
-smelt:
-  time: 300
+#calculation:
+#  # 权重
+#  weight:
+#
+#    # 除了 low-border外，其他权重以1为基数
+#    # 一个物品能获得的附魔分数为所有单项附魔分数相加，最后乘以附魔权重
+#    enchantment:
+#
+#      # 附魔板块权重
+#      amplifier: 1.5
+#
+#      # 如果是诅咒型附魔，则额外乘以以下的权重
+#      curse-add: 1.2
+#
+#      # 如果是宝藏型附魔，则额外乘以以下的权重
+#      treasure-add: 1.2
+#
+#      # 无论如何一个附魔应该拥有的最低分数
+#      low-border: 2.0
+#
+#      # 满级奖励，当某项附魔大于等于最大等级后额外的奖励倍率
+#      max-level-bonus: 1.5
+#
+#    durability:
+#
+#      # 耐久板块权重
+#      amplifier: 1.0
+#
+#      # 耐久基础分数
+#      base: 30.0
+#
+#      # 剩余耐久百分比权重
+#      durability-percent: 1.5
+#
+#      # 最大耐久权重（仅在大于时应用,用于那些改变过最大耐久的物品）
+#      max-durability: 1.0
+#
+#    # 特殊板块权重（Lore, Item Flag, Attribute Modifier, ItemRarity等）
+#    special:
+#
+#      # 基础稀有度权重
+#      amplifier: 2.0
+#
+#      # 每增加一个特殊属性/每上升一个稀有度增加的分数
+#      base: 4.0
+#
+#      # 纹饰分数
+#      trim: 10
+#
+#    # 修补消耗倍率,物品的repairCost越低则得分越高,这个值越高则同样的repairCost下得分越高
+#    repair-cost: 1.5
+#
+## 精髓强化配置
+#boost:
+#
+#  # 强化倍率
+#  durability-per-score: 0.5
+#
+## 熔炼配置
+#smelt:
+#
+#  # 熔炼时间(tick)
+#  time: 300

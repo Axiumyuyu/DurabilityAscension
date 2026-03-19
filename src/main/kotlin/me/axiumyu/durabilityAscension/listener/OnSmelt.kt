@@ -1,7 +1,10 @@
 package me.axiumyu.durabilityAscension.listener
 
-import me.axiumyu.durabilityAscension.calc.calculateQuality
+import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.ASCENSION_TIME
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.IS_SMELTERY
+import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.mm
+import me.axiumyu.durabilityAscension.Util.finalRate
+import me.axiumyu.durabilityAscension.calc.TotalScore
 import me.axiumyu.durabilityAscension.calc.TotalScore.calculateQuality
 import me.axiumyu.durabilityAscension.item.ItemFactory.getEssenceItem
 import org.bukkit.Sound
@@ -11,7 +14,7 @@ import org.bukkit.event.Listener
 import org.bukkit.event.inventory.FurnaceSmeltEvent
 import org.bukkit.persistence.PersistentDataType
 
-object OnSmelt : Listener{
+object OnSmelt : Listener {
     @EventHandler
     fun onFurnaceSmelt(event: FurnaceSmeltEvent) {
         val block = event.block
@@ -25,7 +28,14 @@ object OnSmelt : Listener{
 
         if (isSmeltery) {
             // 是特殊高炉：计算品质并生成精髓
-            val quality = calculateQuality(source)
+            var quality = calculateQuality(source)
+
+            // 如果是已经由精髓强化过的物品,则需要乘以相应的倍率,使其变得非常不划算
+            if (source.persistentDataContainer.has(ASCENSION_TIME)) {
+                quality *= finalRate(source.persistentDataContainer[ASCENSION_TIME, PersistentDataType.BYTE]!!)
+                    .coerceIn(0.1, 1.0)
+            }
+
             val essence = getEssenceItem(source.type, quality)
             event.result = essence
 
@@ -34,19 +44,5 @@ object OnSmelt : Listener{
                 block.world.playSound(block.location, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.5f, 1.5f)
             }
         }
-//         else {
-//            // 是普通高炉，但烧了装备
-//            // 检查结果是否是我们的“废渣”（通过配方生成的）
-//            // 如果是，说明玩家试图用普通高炉烧装备，保持废渣状态或者变成空气
-//            val result = event.result
-//            if (result != null && result.type == Material.GRAY_DYE &&
-//                result.itemMeta?.persistentDataContainer?.has(IS_RESIDUE, PersistentDataType.BYTE) == true
-//            ) {
-//                // 这是一个由我们插件配方触发的普通高炉熔炼
-//                // 维持原状(废渣)，或者在这里可以把 result 改成 AIR 来让物品消失且不给东西
-//            }
-//        }
     }
-
-
 }

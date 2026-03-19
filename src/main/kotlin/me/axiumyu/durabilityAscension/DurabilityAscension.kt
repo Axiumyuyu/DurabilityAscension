@@ -46,6 +46,9 @@ class DurabilityAscension : JavaPlugin() {
         @JvmField
         val ESSENCE_QUALITY = NamespacedKey("durability", "essence_quality")
 
+        @JvmField
+        val ASCENSION_TIME = NamespacedKey("durability", "ascension_time")
+
         // 中间产物标记
         @JvmField
         val IS_RESIDUE = NamespacedKey("durability", "is_residue")
@@ -64,17 +67,17 @@ class DurabilityAscension : JavaPlugin() {
             durabilityPercentScore = 1.5,
             maxDurabilityScore = 0.5,
 
-            specialAmplifier = 4.0,
+            specialAmplifier = 2.0,
             baseScore = 4.0,
             trimScore = 10.0,
-            repairCostScore = 2.0,
+            repairCostScore = 1.5,
 
             boostRate = 0.5,
             smeltTime = 300
         )
 
         @JvmField
-        val specificConfig = EnumMap(hashMapOf<Material, ItemConfig>())
+        val specificConfig = EnumMap<Material, ItemConfig>(Material::class.java)
 
         @JvmField
         val enchantConfig : HashMap<Enchantment, Double> = HashMap()
@@ -93,7 +96,6 @@ class DurabilityAscension : JavaPlugin() {
             server.pluginManager.registerEvents(it, this)
         }
         getCommand("durabilityascension")?.setExecutor(MainCommand)
-
         logger.info("DurabilityAscension 已加载")
     }
 
@@ -135,7 +137,6 @@ class DurabilityAscension : JavaPlugin() {
         val weightConfig = config.getConfigurationSection("calculation.weight")
 
         return ItemConfig(
-
             enchantAmplifier = weightConfig?.getDouble("enchantment.amplifier") ?: 1.0,
             enchantTreasureScore = weightConfig?.getDouble("enchantment.curse-add") ?: 1.2,
             enchantCurseScore = weightConfig?.getDouble("enchantment.treasure-add") ?: 1.2,
@@ -147,12 +148,10 @@ class DurabilityAscension : JavaPlugin() {
             durabilityPercentScore = weightConfig?.getDouble("durability.durability-percent") ?: 1.5,
             maxDurabilityScore = weightConfig?.getDouble("durability.max-durability") ?: 0.5,
 
-            specialAmplifier = weightConfig?.getDouble("special.amplifier") ?: 4.0,
-            baseScore = weightConfig?.getDouble("special.trim") ?: 1.1,
+            specialAmplifier = weightConfig?.getDouble("special.amplifier") ?: 2.0,
+            baseScore = weightConfig?.getDouble("special.base") ?: 4.0,
             trimScore = weightConfig?.getDouble("special.trim") ?: 10.0,
-            repairCostScore = weightConfig?.getDouble("repair-cost") ?: 2.0,
-
-
+            repairCostScore = weightConfig?.getDouble("repair-cost") ?: 1.5,
 
             boostRate = config.getDouble("boost.durability-per-quality", 0.5),
             smeltTime = config.getInt("smelt.time", 300)

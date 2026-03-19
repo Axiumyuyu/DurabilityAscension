@@ -1,10 +1,16 @@
 package me.axiumyu.durabilityAscension.calc
 
 import me.axiumyu.durabilityAscension.DurabilityAscension
+import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.defaultItemConfig
 import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.enchantConfig
+import me.axiumyu.durabilityAscension.DurabilityAscension.Companion.specificConfig
 import me.axiumyu.durabilityAscension.Util.isCurse
 import me.axiumyu.durabilityAscension.Util.isTreasures
 import me.axiumyu.durabilityAscension.config.ItemConfig
+import org.bukkit.Bukkit
+import org.bukkit.Bukkit.getServer
+import org.bukkit.inventory.ItemFactory
+import org.bukkit.inventory.ItemRarity
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ArmorMeta
 import org.bukkit.inventory.meta.Damageable
@@ -14,9 +20,7 @@ import kotlin.math.max
 object TotalScore {
     @JvmStatic
     fun calculateQuality(item: ItemStack): Double {
-        val meta = item.itemMeta ?: return 0.0
-        if (meta !is Damageable) return 0.0
-        val thisConfig = DurabilityAscension.specificConfig[item.type] ?: DurabilityAscension.defaultItemConfig
+        val thisConfig = specificConfig[item.type] ?: defaultItemConfig
         return evaluateItem(item, thisConfig)
 
     }
@@ -29,8 +33,12 @@ object TotalScore {
     private fun evaluateItem(item: ItemStack, config: ItemConfig): Double {
 
         val durabilityScore = calculateDurabilityScore(item, config)
+        getServer().sendPlainMessage("Durability Score: $durabilityScore")
         val enchantScore = calculateEnchantScore(item, config)
+        getServer().sendPlainMessage("Enchant Score: $enchantScore")
         val specialScore = calculateSpecialScore(item, config)
+        getServer().sendPlainMessage("Special Score: $specialScore")
+
 
         return durabilityScore + enchantScore + specialScore
     }
@@ -40,13 +48,11 @@ object TotalScore {
      */
     private fun calculateDurabilityScore(item: ItemStack, config: ItemConfig): Double {
         val meta = item.itemMeta as? Damageable ?: return 0.0
-        val materialMaxDurability = item.type.maxDurability.toDouble()
-
-        // 如果物品本身没有耐久度属性，则不计入耐久分
-        if (materialMaxDurability <= 0) return 0.0
+        getServer().sendPlainMessage("is Damagable")
+        val defaultMaxDurability = item.type.maxDurability.toDouble()
 
         // 兼容 1.21+ 的自定义最大耐久度 (DataComponentTypes.MAX_DAMAGE)
-        val currentMaxDurability = if (meta.hasMaxDamage()) meta.maxDamage.toDouble() else materialMaxDurability
+        val currentMaxDurability = if (meta.hasMaxDamage()) meta.maxDamage.toDouble() else defaultMaxDurability
         val currentDamage = if (meta.hasDamage()) meta.damage.toDouble() else 0.0
         val remainingDurability = max(0.0, currentMaxDurability - currentDamage)
 
@@ -54,8 +60,8 @@ object TotalScore {
         val percent = remainingDurability / currentMaxDurability
 
         // 2. 最大耐久偏移乘区计算
-        val maxRatio = currentMaxDurability / materialMaxDurability
-        val maxMultiplier = if (maxRatio == 1.0) {
+        val maxRatio = currentMaxDurability / defaultMaxDurability
+        val maxMultiplier = if (maxRatio < 1.0) {
             1.0
         } else {
             maxRatio * config.maxDurabilityScore
@@ -63,6 +69,13 @@ object TotalScore {
 
         // 最终公式：基础分 * (剩余百分比 * 百分比权重) * 最大耐久偏移乘区 * 耐久板块总权重
         // 这里融入了 config.durabilityPercentScore，如果不希望百分比被放缩，可在配置中填 1.0
+        getServer().sendPlainMessage("""
+            config.durabilityBaseScore:${config.durabilityBaseScore},
+            percent:$percent,
+            config.durabilityPercentScore:${config.durabilityPercentScore},
+            maxMultiplier:$maxMultiplier,
+            config.durabilityAmplifier:${config.durabilityAmplifier}
+        """.trimIndent())
         return config.durabilityBaseScore * (percent * config.durabilityPercentScore) * maxMultiplier * config.durabilityAmplifier
     }
 
@@ -77,12 +90,10 @@ object TotalScore {
         for ((enchantment, level) in item.enchantments) {
             val correction = enchantConfig[enchantment] ?: 1.0
             val maxLevel = enchantment.maxLevel
-            val weight = max(1, enchantment.weight) // 防止除以0
-            val anvilCost = enchantment.anvilCost
 
             // 核心逻辑重构：由于Minecraft中weight越低越稀有，我们采用 10.0 / weight 来赋予稀有附魔更高价值
             // 基础单项分 = (当前等级 / 最大等级) * 稀有度反转乘数 * 铁砧消耗
-            var singleScore = (level.toDouble() / maxLevel.toDouble()) * (10.0 / weight) * anvilCost * correction
+            var singleScore = (level.toDouble() / maxLevel.toDouble()) * correction
 
             // 宝藏与诅咒的额外乘区
             if (enchantment.isTreasures) singleScore *= config.enchantTreasureScore
@@ -90,7 +101,7 @@ object TotalScore {
 
             // 满级额外奖励
             if (level >= maxLevel) {
-                singleScore += config.maxBonus
+                singleScore *= config.maxBonus
             }
 
             // 确保不低于配置的最低保底分
@@ -99,6 +110,10 @@ object TotalScore {
             totalEnchantsScore += singleScore
         }
 
+        getServer().sendPlainMessage("""
+            totalEnchantsScore:$totalEnchantsScore,
+            config.enchantAmplifier:${config.enchantAmplifier}
+        """.trimIndent())
         return totalEnchantsScore * config.enchantAmplifier
     }
 
@@ -110,7 +125,7 @@ object TotalScore {
         val meta = item.itemMeta
 
         // 1. 稀有度 (1.21.2+ 支持 Rarity 组件)
-        val rarity = meta.rarity
+        val rarity = if (meta.hasRarity()) meta.rarity else ItemRarity.COMMON
         baseSpecialScore += rarity.ordinal * config.baseScore
 
         // 2. 描述文本 (Lore)
@@ -125,18 +140,17 @@ object TotalScore {
         }
 
         // 4. 铁砧消耗 (RepairCost) - "越低越好" 的本质是"潜力巨大"
-        // 原生最高允许值为 39，超过即为 "Too Expensive"
         if (meta is Repairable) {
             val currentCost = if (meta.hasRepairCost()) meta.repairCost.toDouble() else 0.0
-            // 用 (39 - currentCost) 转化：从未修理过(cost=0)的物品将获得最高的潜力加成
-            val potential = max(0.0, 39.0 - currentCost)
-            baseSpecialScore += potential * config.repairCostScore
-        } else {
-            // 如果不可修复，给予基础潜能
-            baseSpecialScore += 39.0 * config.repairCostScore
+
+            baseSpecialScore -= currentCost * config.repairCostScore
         }
 
-        return baseSpecialScore * config.specialAmplifier
+        getServer().sendPlainMessage("""
+            baseSpecialScore:$baseSpecialScore,
+            config.specialAmplifier:${config.specialAmplifier}
+        """.trimIndent())
+        return baseSpecialScore.coerceAtLeast(0.0) * config.specialAmplifier
     }
 }
 

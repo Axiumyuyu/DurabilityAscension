@@ -326,7 +326,7 @@ object MagicStarDS {
                 1,
                 0.0, 0.0, 0.0,
                 0.0,
-                null,
+                Color.AQUA,
                 true
             )
         }

@@ -9,7 +9,7 @@ calculation:
     enchantment:
 
       # 附魔板块权重
-      amplifier: 1.0
+      amplifier: 1.5
 
       # 如果是诅咒型附魔，则额外乘以以下的权重
       curse-add: 1.2
@@ -20,7 +20,7 @@ calculation:
       # 无论如何一个附魔应该拥有的最低分数
       low-border: 2.0
 
-      # 满级奖励，当某项附魔达到最大等级后额外的奖励分数
+      # 满级奖励，当某项附魔大于等于最大等级后额外的奖励倍率
       max-level-bonus: 1.5
 
     durability:
@@ -34,14 +34,14 @@ calculation:
       # 剩余耐久百分比权重
       durability-percent: 1.5
 
-      # 最大耐久权重（用于那些改变过最大耐久的物品）
-      max-durability: 0.5
+      # 最大耐久权重（仅在大于时应用,用于那些改变过最大耐久的物品）
+      max-durability: 1.0
 
     # 特殊板块权重（Lore, Item Flag, Attribute Modifier, ItemRarity等）
     special:
 
       # 基础稀有度权重
-      amplifier: 4.0
+      amplifier: 2.0
 
       # 每增加一个特殊属性/每上升一个稀有度增加的分数
       base: 4.0
@@ -49,8 +49,8 @@ calculation:
       # 纹饰分数
       trim: 10
 
-    # 修补消耗, 越低则得分越高
-    repair-cost: 2
+    # 修补消耗倍率,物品的repairCost越低则得分越高,这个值越高则同样的repairCost下得分越高
+    repair-cost: 1.5
 
 # 精髓强化配置
 boost:
